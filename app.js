@@ -3,7 +3,7 @@
   const bookById = Object.fromEntries(BOOKS.map(b => [b.id, b]));
   const $ = id => document.getElementById(id);
   const show = id => ['s-intro', 's-quiz', 's-survey', 's-result'].forEach(s => $(s).classList.toggle('hidden', s !== id));
-  const DONE_KEY = 'bmq-submitted';
+  const DONE_KEY = 'bmq-submitted-live';
 
   const state = { grade: '', cls: '', i: 0, answers: [], source: '', streak: 0, title: '' };
   let peerQ = {}; // 친구들 문항별 정답 수
