@@ -29,15 +29,22 @@
     $('btn-start').disabled = !(state.grade && state.cls);
   };
   $('grade').onchange = checkStart; $('cls').onchange = checkStart;
-  $('btn-start').onclick = () => { state.i = 0; state.answers = []; state.streak = 0; show('s-quiz'); renderQ(); };
+  function pickQuestions() {
+    const n = C.BOOKS_PER_PLAY || BOOKS.length;
+    const ids = BOOKS.map(b => b.id).sort(() => Math.random() - .5).slice(0, n);
+    state.books = BOOKS.filter(b => ids.includes(b.id));
+    state.qs = QS.filter(q => ids.includes(q.book));
+  }
+  function startQuiz() { pickQuestions(); state.i = 0; state.answers = []; state.streak = 0; show('s-quiz'); renderQ(); }
+  $('btn-start').onclick = startQuiz;
   loadRanking('intro-rank-bars', null).then(ok => { if (ok) $('intro-rank').classList.remove('hidden'); });
 
   // ---------- 문제 ----------
   function renderQ() {
-    const q = QS[state.i], b = bookById[q.book];
-    $('prog').style.width = (state.i / QS.length * 100) + '%';
+    const q = state.qs[state.i], b = bookById[q.book];
+    $('prog').style.width = (state.i / state.qs.length * 100) + '%';
     $('q-book').textContent = `${b.title}(${b.author})`;
-    $('q-num').textContent = `${state.i + 1} / ${QS.length}`;
+    $('q-num').textContent = `${state.i + 1} / ${state.qs.length}`;
     $('q-text').textContent = q.text;
     ['btn-o', 'btn-x'].forEach(id => { $(id).classList.remove('picked'); $(id).disabled = false; });
     $('reveal').classList.add('hidden');
@@ -47,7 +54,7 @@
 
   function choose(val) {
     if (state.answers.length > state.i) return;
-    const q = QS[state.i];
+    const q = state.qs[state.i];
     const correct = (val === 'O') === q.answer;
     state.answers.push({ id: q.id, pick: val, correct: correct ? 1 : 0 });
     $('btn-o').classList.toggle('picked', val === 'O');
@@ -63,7 +70,7 @@
     r.className = 'reveal ' + (correct ? 'good' : 'bad');
     r.innerHTML = `<strong>${correct ? '정답이에요' : '아쉬워요'} · 정답은 ${q.answer ? 'O' : 'X'}${streak}</strong>${esc(q.explain)}${peer}`;
     if (correct && state.streak >= 3) burst();
-    $('btn-next').textContent = state.i === QS.length - 1 ? '마지막 질문으로' : '다음';
+    $('btn-next').textContent = state.i === state.qs.length - 1 ? '마지막 질문으로' : '다음';
     $('btn-next').classList.remove('hidden');
   }
   $('btn-o').onclick = () => choose('O');
@@ -71,7 +78,7 @@
 
   $('btn-next').onclick = () => {
     state.i++;
-    if (state.i < QS.length) renderQ();
+    if (state.i < state.qs.length) renderQ();
     else { $('prog').style.width = '100%'; show('s-survey'); window.scrollTo(0, 0); }
   };
 
@@ -81,7 +88,6 @@
     const btn = e.target.closest('button'); if (!btn) return;
     state.source = btn.dataset.s;
     $('sources').querySelectorAll('button').forEach(x => x.classList.toggle('picked', x === btn));
-    $('btn-submit').disabled = false;
   };
 
   $('btn-submit').onclick = async () => {
@@ -89,7 +95,7 @@
     const score = state.answers.filter(a => a.correct).length;
     const row = {
       t: new Date().toISOString(), grade: Number(state.grade), cls: Number(state.cls),
-      score, total: QS.length, source: state.source,
+      score, total: state.qs.length, source: state.source,
       feedback: $('feedback').value.trim().slice(0, 200), answers: state.answers,
     };
     // 같은 기기에서 다시 풀면 집계에는 넣지 않음 (데이터 중복 방지)
@@ -104,7 +110,7 @@
   // ---------- 결과 ----------
   function renderResult(row) {
     show('s-result'); window.scrollTo(0, 0);
-    const total = QS.length;
+    const total = state.qs.length;
     const ratio = row.score / total;
     const type = TYPES.find(t => ratio >= t.min);
     state.title = type.name;
@@ -117,7 +123,7 @@
     if (ratio >= .75) burst();
 
     // 책별 점수
-    const perBook = BOOKS.map(b => {
+    const perBook = state.books.map(b => {
       const ids = QS.filter(q => q.book === b.id).map(q => q.id);
       const got = row.answers.filter(a => ids.includes(a.id));
       const correct = got.filter(a => a.correct).length;
@@ -173,9 +179,9 @@
     try { await navigator.clipboard.writeText(`${text}\n${url}`); alert('링크를 복사했어요. 단톡방에 붙여 넣어 주세요.'); }
     catch (e) { prompt('아래 링크를 복사해 주세요', url); }
   };
-  $('btn-retry').onclick = () => { $('feedback').value = ''; state.source = ''; $('btn-submit').disabled = true;
+  $('btn-retry').onclick = () => { $('feedback').value = ''; state.source = '';
     $('sources').querySelectorAll('button').forEach(x => x.classList.remove('picked'));
-    state.i = 0; state.answers = []; state.streak = 0; show('s-quiz'); renderQ(); };
+    startQuiz(); };
 
   // ---------- 효과 ----------
   function burst() {

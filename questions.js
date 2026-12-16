@@ -6,6 +6,7 @@ window.CONFIG = {
   TITLE: '우리 몸 오해 퀴즈',
   SUBTITLE: '도서부가 1년 동안 읽은 책에서 뽑은 문제',
   MAX_CLASS: 12,
+  BOOKS_PER_PLAY: 3, // 한 번에 무작위로 고르는 책 수 (책당 3문제)
 };
 
 // ===== 책 =====
