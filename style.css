@@ -173,8 +173,11 @@ section:not(.hidden) .card { animation: rise .32s ease both; }
 .ox button:disabled { opacity: 1; }
 
 .hero { position: relative; margin: 0 -16px 4px; }
-.hero-title { font-size: 92px; line-height: 1; font-weight: 900; letter-spacing: -0.06em; margin: 28px 0 0 18px; color: #000; }
-.hero-art { display: block; width: 100%; margin-top: -6px; }
-.start-card { margin-top: -40px; position: relative; }
+.hero-title { font-size: 80px; line-height: 1; font-weight: 900; letter-spacing: -0.06em; margin: 16px 0 0 18px; color: #000; }
+.hero-art { display: block; width: 72%; margin: -10px 0 0 auto; }
+.start-card { margin-top: -36px; position: relative; padding-top: 16px; }
+.start-card label.field { margin-top: 0; }
 .btn-black { background: #000; font-size: 20px; font-weight: 900; }
 .banner { background: #fff; }
+.hero-title { position: relative; z-index: 1; }
+.hero-art { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%); mask-image: linear-gradient(to right, transparent 0, #000 14%); }
