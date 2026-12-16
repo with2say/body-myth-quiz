@@ -82,6 +82,7 @@ function computeStats_(rows) {
       const q = st.questions[a.id] || (st.questions[a.id] = { n: 0, correct: 0, confident: 0, confidentWrong: 0 });
       q.n++;
       if (a.correct) q.correct++;
+      if (st.byConf[a.conf]) { st.byConf[a.conf].n++; if (a.correct) st.byConf[a.conf].correct++; }
       if (a.conf === 3) { q.confident++; if (!a.correct) q.confidentWrong++; }
     });
   });
