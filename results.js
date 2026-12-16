@@ -41,6 +41,10 @@
     }).sort((a, b) => a.rate - b.rate);
     $('b-books').innerHTML = books.map(x => barRow(`${x.b.title}(${x.b.author})`, x.n ? pct(x.rate) : '-', x.rate)).join('');
 
+    const bc = st.byConf || {};
+    const confRows = window.CONFIDENCE.map(c => { const x = bc[c.v] || { n: 0, correct: 0 }; return { label: c.label, n: x.n, rate: x.n ? x.correct / x.n : 0 }; });
+    $('b-conf').innerHTML = confRows.map(r => barRow(`${r.label} (응답 ${r.n}개)`, r.n ? pct(r.rate) : '-', r.rate)).join('');
+
     const src = Object.entries(st.sources).sort((a, b) => b[1] - a[1]);
     const srcTotal = src.reduce((a, s) => a + s[1], 0) || 1;
     $('b-sources').innerHTML = src.length ? src.map(([k, n]) => barRow(k, `${n}명 (${pct(n / srcTotal)})`, n / src[0][1])).join('')
@@ -63,6 +67,7 @@
       ...worst.map((r, i) => `${i + 1}. ${r.q.text} (정답 ${r.q.answer ? 'O' : 'X'}, 정답률 ${pct(r.rate)}, ${bookById[r.q.book].title})`),
       `[확신하고 틀린 비율이 가장 높은 문항]`,
       ...byCw.map((r, i) => `${i + 1}. ${r.q.text} (확신 오답 ${pct(r.cw)})`),
+      `[확신도별 정답률] ` + confRows.map(r => `${r.label} ${r.n ? pct(r.rate) : '-'}`).join(', '),
       `[책별 정답률] ` + books.map(x => `${x.b.title} ${x.n ? pct(x.rate) : '-'}`).join(', '),
       `[건강 정보를 얻는 곳] ` + src.map(([k, n]) => `${k} ${pct(n / srcTotal)}`).join(', '),
     ].join('\n');

@@ -72,7 +72,7 @@ function rows_() {
 
 // store.js 의 computeStats 와 같은 계산
 function computeStats_(rows) {
-  const st = { total: rows.length, classes: {}, questions: {}, sources: {}, feedback: [] };
+  const st = { total: rows.length, classes: {}, questions: {}, sources: {}, feedback: [], byConf: { 1: { n: 0, correct: 0 }, 2: { n: 0, correct: 0 }, 3: { n: 0, correct: 0 } } };
   rows.forEach(r => {
     const key = r.grade + '-' + r.cls;
     st.classes[key] = (st.classes[key] || 0) + 1;
