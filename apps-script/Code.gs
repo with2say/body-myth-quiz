@@ -10,11 +10,12 @@
  * 4. 나온 웹 앱 URL(https://script.google.com/macros/s/.../exec)을
  *    questions.js 의 CONFIG.ENDPOINT 에 넣는다.
  */
+const SHEET_ID = ''; // 독립 스크립트로 쓸 때만 시트 ID를 넣음. 비우면 이 스크립트가 붙은 시트를 씀
 const SHEET_NAME = 'responses';
 const HEADER = ['time', 'grade', 'class', 'score', 'total', 'source', 'feedback', 'answers'];
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);

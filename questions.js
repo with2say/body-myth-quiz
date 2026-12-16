@@ -2,7 +2,7 @@
 // 구글 Apps Script 웹앱 URL을 넣으면 응답이 구글 시트에 쌓입니다.
 // 비워 두면 '데모 모드'로 동작합니다(이 기기에만 저장).
 window.CONFIG = {
-  ENDPOINT: '',
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbyJpn3xDXyP86lkWlAeBF3kaYqQIniafgz7i1P5zq1pVQmcTDraK4oGkCYobmsfyWzl/exec',
   TITLE: '우리 몸 오해 퀴즈',
   SUBTITLE: '도서부가 1년 동안 읽은 책에서 뽑은 문제',
   MAX_CLASS: 12,
