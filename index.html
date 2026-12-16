@@ -16,12 +16,11 @@
   <!-- 시작 -->
   <section id="s-intro">
     <div id="demo-banner" class="banner hidden">데모 모드: 응답이 이 기기에만 저장돼요.</div>
-    <div class="card">
-      <div class="eyebrow">도서부 건강 문해력 캠페인</div>
-      <h1>우리 몸,<br>정말 반대로 알고 있던 것들</h1>
-      <div class="pills" id="intro-pills"></div>
-      <p class="muted" id="intro-sub"></p>
-      <p class="small muted">이름은 묻지 않아요. 학년과 반만 반별 참여 순위에 쓰여요.</p>
+    <div class="hero">
+      <h1 class="hero-title">확실해?</h1>
+      <img class="hero-art" src="poster/art_web.png" alt="">
+    </div>
+    <div class="card start-card">
       <div class="row">
         <div>
           <label class="field" for="grade">학년</label>
@@ -37,12 +36,10 @@
           <select id="cls"><option value="">선택</option></select>
         </div>
       </div>
-      <button class="btn" id="btn-start" disabled>시작하기</button>
+      <button class="btn btn-black" id="btn-start" disabled>진짜로?</button>
+      <p class="small muted" style="margin-top:10px;text-align:center">이름은 안 물어봐요. 3분이면 끝나요.</p>
     </div>
-    <div class="card">
-      <h3>문제가 나온 책</h3>
-      <ul class="book-list" id="book-list"></ul>
-    </div>
+    <div class="hidden"><div id="intro-pills"></div><p id="intro-sub"></p><ul id="book-list"></ul></div>
     <div class="card hidden" id="intro-rank">
       <h3>반별 참여 순위</h3>
       <div class="bars" id="intro-rank-bars"></div>

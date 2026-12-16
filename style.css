@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --bg: #f2f4f6;
+  --bg: #f5ede2;
   --surface: #ffffff;
   --text: #191f28;
   --text-2: #6b7684;
@@ -171,3 +171,10 @@ section:not(.hidden) .card { animation: rise .32s ease both; }
 @keyframes fall { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), 60vh) rotate(var(--rot)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .confetti, .pop, .shake { animation: none; display: none; } .pop, .shake { display: block; } }
 .ox button:disabled { opacity: 1; }
+
+.hero { position: relative; margin: 0 -16px 4px; }
+.hero-title { font-size: 92px; line-height: 1; font-weight: 900; letter-spacing: -0.06em; margin: 28px 0 0 18px; color: #000; }
+.hero-art { display: block; width: 100%; margin-top: -6px; }
+.start-card { margin-top: -40px; position: relative; }
+.btn-black { background: #000; font-size: 20px; font-weight: 900; }
+.banner { background: #fff; }
