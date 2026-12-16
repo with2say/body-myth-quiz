@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>우리 몸 오해 퀴즈</title>
+  <meta name="description" content="도서부가 1년 동안 읽은 책에서 뽑은 OX 퀴즈">
+  <meta property="og:title" content="우리 몸 오해 퀴즈 - 정말 반대로 알고 있던 것들">
+  <meta property="og:description" content="도서부가 읽은 책에서 뽑은 OX 퀴즈. 3분이면 끝나요.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- 시작 -->
+  <section id="s-intro">
+    <div id="demo-banner" class="banner hidden">데모 모드: 응답이 이 기기에만 저장돼요.</div>
+    <div class="card">
+      <div class="eyebrow">도서부 건강 문해력 캠페인</div>
+      <h1>우리 몸,<br>정말 반대로 알고 있던 것들</h1>
+      <div class="pills" id="intro-pills"></div>
+      <p class="muted" id="intro-sub"></p>
+      <p class="small muted">이름은 묻지 않아요. 학년과 반만 반별 참여 순위에 쓰여요.</p>
+      <div class="row">
+        <div>
+          <label class="field" for="grade">학년</label>
+          <select id="grade">
+            <option value="">선택</option>
+            <option value="1">1학년</option>
+            <option value="2">2학년</option>
+            <option value="3">3학년</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="cls">반</label>
+          <select id="cls"><option value="">선택</option></select>
+        </div>
+      </div>
+      <button class="btn" id="btn-start" disabled>시작하기</button>
+    </div>
+    <div class="card">
+      <h3>문제가 나온 책</h3>
+      <ul class="book-list" id="book-list"></ul>
+    </div>
+    <div class="card hidden" id="intro-rank">
+      <h3>반별 참여 순위</h3>
+      <div class="bars" id="intro-rank-bars"></div>
+    </div>
+  </section>
+
+  <!-- 문제 -->
+  <section id="s-quiz" class="hidden">
+    <div class="progress"><div id="prog"></div></div>
+    <div class="card">
+      <div class="qmeta">
+        <span class="chip" id="q-book"></span>
+        <span class="muted small" id="q-num"></span>
+      </div>
+      <div class="qtext" id="q-text"></div>
+      <div class="ox">
+        <button id="btn-o" aria-label="O, 맞다">O</button>
+        <button id="btn-x" aria-label="X, 틀리다">X</button>
+      </div>
+      <div class="conf hidden" id="conf">
+        <div class="small muted">얼마나 확신해요?</div>
+        <div class="opts" id="conf-opts"></div>
+      </div>
+      <div class="reveal hidden" id="reveal"></div>
+      <button class="btn hidden" id="btn-next">다음</button>
+    </div>
+  </section>
+
+  <!-- 설문 -->
+  <section id="s-survey" class="hidden">
+    <div class="card">
+      <h2>마지막으로 두 가지만</h2>
+      <label class="field">건강이나 약 정보를 주로 어디서 얻나요?</label>
+      <div class="choices" id="sources"></div>
+      <label class="field" for="feedback">새로 알게 된 것, 또는 평소 궁금했던 건강·약 상식 (선택)</label>
+      <textarea id="feedback" maxlength="200" placeholder="한 줄이면 충분해요"></textarea>
+      <button class="btn" id="btn-submit" disabled>결과 보기</button>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="s-result" class="hidden">
+    <div class="card">
+      <div class="eyebrow">내 결과</div>
+      <div class="score" id="r-score"></div>
+      <p class="muted" id="r-comment"></p>
+    </div>
+    <div class="card rx">
+      <div class="rx-title">책 처방전</div>
+      <div class="rx-book" id="rx-book"></div>
+      <div class="muted small" id="rx-author"></div>
+      <p style="margin-top:10px" id="rx-why"></p>
+      <p class="small muted" id="rx-reason"></p>
+    </div>
+    <div class="card" id="r-myths-card">
+      <h3>확신했는데 틀린 문제</h3>
+      <p class="small muted">가장 고치기 어려운 오해예요.</p>
+      <div id="r-myths"></div>
+    </div>
+    <div class="card">
+      <h3>책별 정답</h3>
+      <div class="bars" id="r-books"></div>
+    </div>
+    <div class="card">
+      <h3>반별 참여 순위</h3>
+      <div class="bars" id="r-rank"></div>
+      <p class="small muted" style="margin-top:10px">친구에게 공유해서 우리 반 순위를 올려 보세요.</p>
+      <button class="btn" id="btn-share">친구에게 공유하기</button>
+      <button class="btn ghost" id="btn-retry">다시 풀기</button>
+    </div>
+  </section>
+
+  <footer>도서부 건강 문해력 캠페인 · 응답은 이름 없이 집계돼요</footer>
+</div>
+<script src="questions.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

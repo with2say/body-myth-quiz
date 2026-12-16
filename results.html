@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>결과 분석 · 우리 몸 오해 퀴즈</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>.wrap { max-width: 760px; }</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="demo-banner" class="banner hidden">
+    데모 모드: 이 기기에 저장된 응답만 보여요.
+    <button id="btn-seed" style="margin-left:6px">샘플 30명 넣기</button>
+    <button id="btn-clear">데모 데이터 지우기</button>
+  </div>
+  <div class="card">
+    <div class="eyebrow">운영자용</div>
+    <h1 style="font-size:22px">결과 분석</h1>
+    <p class="muted small" id="updated"></p>
+    <button class="btn" id="btn-summary">보고서용 요약 복사</button>
+  </div>
+
+  <div class="kpis" style="margin-bottom:14px">
+    <div class="kpi"><div class="n" id="k-total">-</div><div class="l">참여 인원</div></div>
+    <div class="kpi"><div class="n" id="k-avg">-</div><div class="l">평균 정답률</div></div>
+    <div class="kpi"><div class="n" id="k-cls">-</div><div class="l">참여한 반</div></div>
+  </div>
+
+  <div class="card">
+    <h2>문항별 정답률</h2>
+    <p class="small muted">정답률이 낮은 순서. '확신 오답'은 '확실해요'를 고르고 틀린 사람의 비율이에요. 이 값이 높을수록 굳게 믿고 있는 오해예요.</p>
+    <table class="data" id="t-questions"></table>
+  </div>
+
+  <div class="card">
+    <h2>책별 정답률</h2>
+    <div class="bars" id="b-books"></div>
+  </div>
+
+  <div class="card">
+    <h2>건강 정보를 주로 얻는 곳</h2>
+    <div class="bars" id="b-sources"></div>
+  </div>
+
+  <div class="card">
+    <h2>반별 참여</h2>
+    <div class="bars" id="b-classes"></div>
+  </div>
+
+  <div class="card">
+    <h2>한 줄 의견</h2>
+    <div id="feedback"></div>
+  </div>
+</div>
+<script src="questions.js"></script>
+<script src="store.js"></script>
+<script src="results.js"></script>
+</body>
+</html>
