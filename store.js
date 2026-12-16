@@ -9,18 +9,20 @@
 
   // Code.gs 의 computeStats_ 와 같은 계산
   function computeStats(rows) {
-    const st = { total: rows.length, classes: {}, questions: {}, sources: {}, feedback: [], byConf: { 1: { n: 0, correct: 0 }, 2: { n: 0, correct: 0 }, 3: { n: 0, correct: 0 } } };
+    const st = { total: rows.length, classes: {}, questions: {}, sources: {}, feedback: [], bySource: {} };
     rows.forEach(r => {
       const key = r.grade + '-' + r.cls;
       st.classes[key] = (st.classes[key] || 0) + 1;
-      if (r.source) st.sources[r.source] = (st.sources[r.source] || 0) + 1;
+      if (r.source) {
+      st.sources[r.source] = (st.sources[r.source] || 0) + 1;
+      const bs = st.bySource[r.source] || (st.bySource[r.source] = { n: 0, correct: 0 });
+      (r.answers || []).forEach(a => { bs.n++; if (a.correct) bs.correct++; });
+    }
       if (r.feedback) st.feedback.push({ t: r.t, text: r.feedback });
       (r.answers || []).forEach(a => {
-        const q = st.questions[a.id] || (st.questions[a.id] = { n: 0, correct: 0, confident: 0, confidentWrong: 0 });
+        const q = st.questions[a.id] || (st.questions[a.id] = { n: 0, correct: 0 });
         q.n++;
         if (a.correct) q.correct++;
-        if (st.byConf[a.conf]) { st.byConf[a.conf].n++; if (a.correct) st.byConf[a.conf].correct++; }
-        if (a.conf === 3) { q.confident++; if (!a.correct) q.confidentWrong++; }
       });
     });
     st.feedback = st.feedback.slice(-300).reverse();
@@ -41,7 +43,7 @@
   async function get(action) {
     if (!ep()) {
       const st = computeStats(localRows());
-      return action === 'ranking' ? { total: st.total, classes: st.classes } : st;
+      return action === 'ranking' ? { total: st.total, classes: st.classes, questions: st.questions } : st;
     }
     const res = await fetch(ep() + (ep().includes('?') ? '&' : '?') + 'action=' + action);
     return res.json();
@@ -57,8 +59,7 @@
       const answers = window.QUESTIONS.map(q => {
         const p = hard[q.id] != null ? hard[q.id] : .75;
         const correct = Math.random() < p;
-        const conf = Math.random() < .45 ? 3 : (Math.random() < .6 ? 2 : 1);
-        return { id: q.id, pick: correct === q.answer ? 'O' : 'X', conf, correct: correct ? 1 : 0 };
+        return { id: q.id, pick: correct === q.answer ? 'O' : 'X', correct: correct ? 1 : 0 };
       });
       rows.push({
         t: new Date().toISOString(), grade: 2, cls: 1 + Math.floor(Math.random() * 8),

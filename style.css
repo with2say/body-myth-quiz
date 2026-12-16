@@ -154,3 +154,20 @@ section:not(.hidden) .card { animation: rise .32s ease both; }
 .progress { position: sticky; top: 0; z-index: 2; }
 .book-list li { display: flex; gap: 12px; align-items: center; }
 .book-list .num { flex: none; width: 28px; height: 28px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+
+.type-emoji { font-size: 56px; line-height: 1.1; margin-top: 8px; }
+.type-name { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; margin: 6px 0 6px; }
+.score-row { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+.score-row .score { font-size: 36px; margin: 0; }
+.peer { margin-top: 10px; font-size: 14px; color: var(--text-2); }
+.peer b { color: var(--text); }
+.streak { display: inline-block; margin-left: 8px; font-size: 13px; background: #fff3e0; color: #c25400; padding: 2px 8px; border-radius: 999px; vertical-align: 1px; }
+.pop { animation: pop .35s ease; }
+@keyframes pop { 40% { transform: scale(1.08); } }
+.shake { animation: shake .35s ease; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.confetti { position: fixed; top: 35vh; width: 8px; height: 12px; border-radius: 2px; z-index: 50; pointer-events: none;
+  animation: fall 1.2s cubic-bezier(.2,.6,.4,1) forwards; }
+@keyframes fall { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), 60vh) rotate(var(--rot)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .confetti, .pop, .shake { animation: none; display: none; } .pop, .shake { display: block; } }
+.ox button:disabled { opacity: 1; }

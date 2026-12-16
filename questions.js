@@ -128,9 +128,3 @@ window.QUESTIONS = [
 ];
 
 window.SOURCES = ['숏폼(릴스·쇼츠·틱톡)', '유튜브 긴 영상', 'SNS·커뮤니티', '가족', '학교 수업', '책', '인터넷 검색·AI'];
-
-window.CONFIDENCE = [
-  { v: 3, label: '확실해요' },
-  { v: 2, label: '반반이에요' },
-  { v: 1, label: '찍었어요' },
-];

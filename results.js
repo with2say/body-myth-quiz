@@ -20,8 +20,8 @@
     $('k-cls').textContent = Object.keys(st.classes).length + '개';
 
     const qrows = QS.map(q => {
-      const s = st.questions[q.id] || { n: 0, correct: 0, confident: 0, confidentWrong: 0 };
-      return { q, n: s.n, rate: s.n ? s.correct / s.n : 0, cw: s.n ? s.confidentWrong / s.n : 0 };
+      const s = st.questions[q.id] || { n: 0, correct: 0 };
+      return { q, n: s.n, rate: s.n ? s.correct / s.n : 0 };
     });
     const answered = qrows.reduce((a, r) => a + r.n, 0);
     const correctAll = QS.reduce((a, q) => a + ((st.questions[q.id] || {}).correct || 0), 0);
@@ -29,9 +29,9 @@
 
     const sorted = qrows.slice().sort((a, b) => a.rate - b.rate);
     $('t-questions').innerHTML =
-      '<tr><th>문항</th><th>정답</th><th class="num">정답률</th><th class="num">확신 오답</th></tr>' +
+      '<tr><th>문항</th><th>정답</th><th class="num">정답률</th></tr>' +
       sorted.map(r => `<tr><td>${esc(r.q.text)}<br><span class="muted small">${esc(bookById[r.q.book].title)}</span></td>
-        <td>${r.q.answer ? 'O' : 'X'}</td><td class="num">${r.n ? pct(r.rate) : '-'}</td><td class="num">${r.n ? pct(r.cw) : '-'}</td></tr>`).join('');
+        <td>${r.q.answer ? 'O' : 'X'}</td><td class="num">${r.n ? pct(r.rate) : '-'}</td></tr>`).join('');
 
     const books = BOOKS.map(b => {
       const rs = qrows.filter(r => r.q.book === b.id);
@@ -41,9 +41,10 @@
     }).sort((a, b) => a.rate - b.rate);
     $('b-books').innerHTML = books.map(x => barRow(`${x.b.title}(${x.b.author})`, x.n ? pct(x.rate) : '-', x.rate)).join('');
 
-    const bc = st.byConf || {};
-    const confRows = window.CONFIDENCE.map(c => { const x = bc[c.v] || { n: 0, correct: 0 }; return { label: c.label, n: x.n, rate: x.n ? x.correct / x.n : 0 }; });
-    $('b-conf').innerHTML = confRows.map(r => barRow(`${r.label} (응답 ${r.n}개)`, r.n ? pct(r.rate) : '-', r.rate)).join('');
+    const bs = st.bySource || {};
+    const srcRows = Object.entries(bs).map(([k, x]) => ({ k, people: st.sources[k] || 0, rate: x.n ? x.correct / x.n : 0 })).sort((a, b) => a.rate - b.rate);
+    $('b-src-rate').innerHTML = srcRows.length ? srcRows.map(r => barRow(`${r.k} (${r.people}명)`, pct(r.rate), r.rate)).join('')
+      : '<p class="muted small">아직 응답이 없어요.</p>';
 
     const src = Object.entries(st.sources).sort((a, b) => b[1] - a[1]);
     const srcTotal = src.reduce((a, s) => a + s[1], 0) || 1;
@@ -60,14 +61,11 @@
 
     // 보고서용 요약
     const worst = sorted.filter(r => r.n).slice(0, 3);
-    const byCw = qrows.filter(r => r.n).sort((a, b) => b.cw - a.cw).slice(0, 3);
     summaryText = [
       `[참여] 총 ${st.total}명, ${Object.keys(st.classes).length}개 반 참여. 평균 정답률 ${answered ? pct(correctAll / answered) : '-'}.`,
       `[정답률이 가장 낮은 문항]`,
       ...worst.map((r, i) => `${i + 1}. ${r.q.text} (정답 ${r.q.answer ? 'O' : 'X'}, 정답률 ${pct(r.rate)}, ${bookById[r.q.book].title})`),
-      `[확신하고 틀린 비율이 가장 높은 문항]`,
-      ...byCw.map((r, i) => `${i + 1}. ${r.q.text} (확신 오답 ${pct(r.cw)})`),
-      `[확신도별 정답률] ` + confRows.map(r => `${r.label} ${r.n ? pct(r.rate) : '-'}`).join(', '),
+      `[정보를 얻는 곳별 평균 정답률] ` + srcRows.map(r => `${r.k}(${r.people}명) ${pct(r.rate)}`).join(', '),
       `[책별 정답률] ` + books.map(x => `${x.b.title} ${x.n ? pct(x.rate) : '-'}`).join(', '),
       `[건강 정보를 얻는 곳] ` + src.map(([k, n]) => `${k} ${pct(n / srcTotal)}`).join(', '),
     ].join('\n');
