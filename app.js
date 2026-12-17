@@ -31,9 +31,11 @@
   $('grade').onchange = checkStart; $('cls').onchange = checkStart;
   function pickQuestions() {
     const n = C.BOOKS_PER_PLAY || BOOKS.length;
-    const ids = BOOKS.map(b => b.id).sort(() => Math.random() - .5).slice(0, n);
-    state.books = BOOKS.filter(b => ids.includes(b.id));
-    state.qs = QS.filter(q => ids.includes(q.book));
+    const ids = BOOKS.map(b => b.id);
+    for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    ids.length = Math.min(n, ids.length);
+    state.books = ids.map(id => BOOKS.find(b => b.id === id));
+    state.qs = ids.flatMap(id => QS.filter(q => q.book === id));
   }
   function startQuiz() { pickQuestions(); state.i = 0; state.answers = []; state.streak = 0; state.saved = false; state.source = ''; show('s-quiz'); renderQ(); }
   $('btn-start').onclick = startQuiz;
