@@ -40,6 +40,16 @@
     return res.json();
   }
 
+  // 창을 닫는 순간에도 보내지도록 (응답은 못 받음)
+  function beacon(row) {
+    if (!ep()) { submit(row); return; }
+    const body = JSON.stringify(row);
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(ep(), new Blob([body], { type: 'text/plain;charset=utf-8' }))) return;
+    } catch (e) {}
+    fetch(ep(), { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => {});
+  }
+
   async function get(action) {
     if (!ep()) {
       const st = computeStats(localRows());
@@ -71,5 +81,5 @@
     localStorage.setItem(LOCAL_KEY, JSON.stringify(rows));
   }
 
-  window.Store = { submit, get, computeStats, clearLocal, seedSample, isDemo: () => !ep() };
+  window.Store = { submit, beacon, get, computeStats, clearLocal, seedSample, isDemo: () => !ep() };
 })();

@@ -35,7 +35,7 @@
     state.books = BOOKS.filter(b => ids.includes(b.id));
     state.qs = QS.filter(q => ids.includes(q.book));
   }
-  function startQuiz() { pickQuestions(); state.i = 0; state.answers = []; state.streak = 0; show('s-quiz'); renderQ(); }
+  function startQuiz() { pickQuestions(); state.i = 0; state.answers = []; state.streak = 0; state.saved = false; state.source = ''; show('s-quiz'); renderQ(); }
   $('btn-start').onclick = startQuiz;
   loadRanking('intro-rank-bars', null).then(ok => { if (ok) $('intro-rank').classList.remove('hidden'); });
 
@@ -70,6 +70,7 @@
     r.className = 'reveal ' + (correct ? 'good' : 'bad');
     r.innerHTML = `<strong>${correct ? '정답이에요' : '아쉬워요'} · 정답은 ${q.answer ? 'O' : 'X'}${streak}</strong>${esc(q.explain)}${peer}`;
     if (correct && state.streak >= 3) burst();
+    if (state.answers.length === state.qs.length) state.done = true;
     $('btn-next').textContent = state.i === state.qs.length - 1 ? '마지막 질문으로' : '다음';
     $('btn-next').classList.remove('hidden');
   }
@@ -90,22 +91,59 @@
     $('sources').querySelectorAll('button').forEach(x => x.classList.toggle('picked', x === btn));
   };
 
+  function makeRow() {
+    return {
+      t: new Date().toISOString(), grade: Number(state.grade), cls: Number(state.cls),
+      score: state.answers.filter(a => a.correct).length, total: state.qs.length, source: state.source,
+      feedback: ($('feedback').value || '').trim().slice(0, 200), answers: state.answers,
+    };
+  }
+
+  // 9문제를 다 풀고 마지막 질문 화면에서 창을 닫아도 점수는 저장
+  function flushOnLeave() {
+    if (!state.done || state.saved) return;
+    state.saved = true;
+    window.Store.beacon(makeRow());
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushOnLeave(); });
+  window.addEventListener('pagehide', flushOnLeave);
+
   $('btn-submit').onclick = async () => {
     $('btn-submit').disabled = true; $('btn-submit').textContent = '저장하는 중...';
-    const score = state.answers.filter(a => a.correct).length;
-    const row = {
-      t: new Date().toISOString(), grade: Number(state.grade), cls: Number(state.cls),
-      score, total: state.qs.length, source: state.source,
-      feedback: $('feedback').value.trim().slice(0, 200), answers: state.answers,
-    };
-    // 같은 기기에서 다시 풀면 집계에는 넣지 않음 (데이터 중복 방지)
-    if (!localStorage.getItem(DONE_KEY)) {
-      try { await window.Store.submit(row); localStorage.setItem(DONE_KEY, '1'); }
-      catch (err) { console.warn('저장 실패', err); }
-    }
+    const row = makeRow();
+    // 한 폰을 여러 명이 돌려 풀 수 있으니 끝까지 푼 판은 모두 저장. 실패하면 두 번 더 시도
+    let ok = true;
+    if (!state.saved) { state.saved = true; ok = await saveRow(row); if (!ok) state.saved = false; }
+    state.done = false;
     renderResult(row);
+    showSaveState(ok, row);
     $('btn-submit').textContent = '결과 보기';
   };
+
+  async function saveRow(row) {
+    for (let k = 0; k < 3; k++) {
+      try {
+        const r = await window.Store.submit(row);
+        if (r && r.ok) { localStorage.setItem(DONE_KEY, String(Number(localStorage.getItem(DONE_KEY) || 0) + 1)); return true; }
+        console.warn('저장 거부', r);
+      } catch (err) { console.warn('저장 실패', err); }
+      await new Promise(res => setTimeout(res, 1200 * (k + 1)));
+    }
+    return false;
+  }
+
+  function showSaveState(ok, row) {
+    const box = $('save-state'); if (!box) return;
+    if (ok) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = '<b>결과가 아직 저장되지 않았어요.</b> 인터넷 연결을 확인하고 눌러 주세요. <button id="btn-resave" class="btn-small">다시 저장</button>';
+    $('btn-resave').onclick = async () => {
+      $('btn-resave').disabled = true; $('btn-resave').textContent = '저장하는 중...';
+      const ok2 = await saveRow(row);
+      if (ok2) { state.saved = true; box.innerHTML = '저장됐어요. 고마워요!'; loadRanking('r-rank', `${row.grade}-${row.cls}`); }
+      else { $('btn-resave').disabled = false; $('btn-resave').textContent = '다시 저장'; }
+    };
+  }
 
   // ---------- 결과 ----------
   function renderResult(row) {
